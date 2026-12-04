@@ -103,3 +103,14 @@ def test_unknown_split_and_dataset() -> None:
 
 def test_load_dataset_synthetic_limit() -> None:
     assert len(list(load_dataset("synthetic", limit=2))) == 2
+
+
+def test_interrupted_extraction_is_redone(tmp_path: Path) -> None:
+    src = tmp_path / "src.zip"
+    digest = _fake_funsd_zip(src)
+    cache = tmp_path / "cache"
+    # leftovers of an extraction that died half way must not count as a finished dataset
+    (cache / "funsd" / "staging" / "dataset" / "testing_data" / "annotations").mkdir(parents=True)
+    root = ensure_funsd(cache, url=src.as_uri(), sha256=digest)
+    assert (root / "training_data" / "annotations" / "0001.json").exists()
+    assert not (cache / "funsd" / "staging").exists()

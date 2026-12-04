@@ -95,33 +95,41 @@ class Counts:
         return cls(**{f.name: int(d[f.name]) for f in fields(cls)})
 
 
-def _f1(p: float, r: float) -> float:
-    return 2 * p * r / (p + r) if p + r > 0 else 0.0
+def _ratio(num: int, den: int) -> float | None:
+    return num / den if den else None
+
+
+def _f1(p: float | None, r: float | None) -> float | None:
+    """Harmonic mean; 0 if either side is 0 (even if the other is undefined)."""
+    if p == 0 or r == 0:
+        return 0.0
+    if p is None or r is None:
+        return None
+    return 2 * p * r / (p + r)
 
 
 @dataclass(frozen=True)
 class Scores:
     """Scores derived from :class:`Counts`.
 
-    Empty-set conventions: precision is 1.0 when nothing was predicted, recall is 1.0 when there
-    is no ground truth. CER and Kendall's tau are ``None`` when undefined.
+    A ratio with a zero denominator is ``None`` (shown as n/a), never a perfect score: precision
+    is undefined when nothing was predicted, recall when there is no ground truth. F1 is 0 when
+    either side is 0.
     """
 
-    precision: float
-    recall: float
-    f1: float
-    word_accuracy: float  # matched and text exactly equal, over ground-truth words
-    e2e_precision: float  # matched and text exactly equal, over predicted words
-    e2e_f1: float
-    cer: float | None  # character error rate over matched pairs only
+    precision: float | None
+    recall: float | None
+    f1: float | None
+    word_accuracy: float | None  # matched and text exactly equal, over ground-truth words
+    e2e_precision: float | None  # matched and text exactly equal, over predicted words
+    e2e_f1: float | None
+    cer: float | None  # character error rate over matched pairs only (misses are not counted)
     kendall_tau: float | None
 
     @classmethod
     def from_counts(cls, c: Counts) -> Scores:
-        p = c.n_match / c.n_pred if c.n_pred else 1.0
-        r = c.n_match / c.n_gt if c.n_gt else 1.0
-        wa = c.n_text_exact / c.n_gt if c.n_gt else 1.0
-        ep = c.n_text_exact / c.n_pred if c.n_pred else 1.0
+        p, r = _ratio(c.n_match, c.n_pred), _ratio(c.n_match, c.n_gt)
+        wa, ep = _ratio(c.n_text_exact, c.n_gt), _ratio(c.n_text_exact, c.n_pred)
         pairs = c.concordant + c.discordant
         return cls(
             precision=p,
@@ -130,8 +138,8 @@ class Scores:
             word_accuracy=wa,
             e2e_precision=ep,
             e2e_f1=_f1(ep, wa),
-            cer=c.edit_distance / c.gt_chars if c.gt_chars else None,
-            kendall_tau=(c.concordant - c.discordant) / pairs if pairs else None,
+            cer=_ratio(c.edit_distance, c.gt_chars),
+            kendall_tau=_ratio(c.concordant - c.discordant, pairs),
         )
 
 

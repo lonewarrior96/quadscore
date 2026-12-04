@@ -19,6 +19,8 @@ from PIL import Image
 from docgeom.types import Page, Point, Quad, Word
 
 Kind = Literal["rotate", "shear"]
+#: Rotation is fine at any angle up to a quarter turn; shear grows the canvas by tan(angle).
+MAX_DEGREES: dict[str, float] = {"rotate": 90.0, "shear": 45.0}
 _SPEC = re.compile(r"^(rotate|shear)([+-]?\d+(?:\.\d+)?)$")
 
 
@@ -28,6 +30,11 @@ class Perturbation:
 
     kind: Kind
     degrees: float
+
+    def __post_init__(self) -> None:
+        limit = MAX_DEGREES[self.kind]
+        if not abs(self.degrees) <= limit:
+            raise ValueError(f"{self.kind} angle must be within ±{limit:g} degrees")
 
     @property
     def name(self) -> str:

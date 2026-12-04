@@ -109,3 +109,27 @@ def test_run_requires_a_threshold() -> None:
 
 def test_markdown_empty() -> None:
     assert markdown([]) == "_no runs_\n"
+
+
+def test_zero_page_run_is_an_error_not_a_perfect_score() -> None:
+    with pytest.raises(ValueError, match="no pages"):
+        run_engine(OracleEngine([]), [], dataset="funsd", split="test")
+
+
+def test_duplicate_perturbations_are_rejected() -> None:
+    p = Perturbation("rotate", 3)
+    with pytest.raises(ValueError, match="duplicate"):
+        run_engine(OracleEngine([]), [], dataset="d", split="s", perturbations=[p, p])
+
+
+def test_silent_engine_shows_na_precision_not_perfect() -> None:
+    result = run_engine(
+        OracleEngine([]), synthetic_pages(1), dataset="synthetic", split="test", thresholds=(0.5,)
+    )
+    md = markdown(summary_rows([result]))
+    assert "| oracle | 0 | synthetic/test | 1 | n/a | 0.000 | 0.000 |" in md
+
+
+def test_markdown_states_dataset_terms() -> None:
+    md = markdown(summary_rows([_run(OracleEngine(synthetic_pages(2)))]))
+    assert "- synthetic: Generated pages" in md

@@ -52,4 +52,6 @@ class RapidOcrEngine:
         out: Any = self._engine(np.asarray(rgb), return_word_box=True)
         if not out.txts:
             return []
+        if out.word_results is None:
+            raise RuntimeError("this RapidOCR version returned no word boxes (return_word_box)")
         return words_from_word_results(out.word_results, rgb.width, rgb.height)

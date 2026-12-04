@@ -51,5 +51,7 @@ class TesseractEngine:
     def recognize(self, image: Image.Image) -> list[Word]:
         buf = io.BytesIO()
         image.convert("RGB").save(buf, format="PNG")
-        proc = subprocess.run(self._cmd, input=buf.getvalue(), capture_output=True, check=True)
+        proc = subprocess.run(
+            self._cmd, input=buf.getvalue(), capture_output=True, check=True, timeout=300
+        )
         return parse_tsv(proc.stdout.decode("utf-8"), image.width, image.height)

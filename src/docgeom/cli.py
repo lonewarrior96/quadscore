@@ -58,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="extra page variants, e.g. rotate+3 rotate-3 shear+3",
     )
     run.add_argument(
-        "--out", type=Path, default=None, help="default: results/<engine>-<dataset>.json"
+        "--out", type=Path, default=None, help="default: results/<engine>-<dataset>-<split>.json"
     )
     run.add_argument("--quiet", action="store_true")
 
@@ -87,16 +87,21 @@ def _run(args: argparse.Namespace) -> int:
         return 2
     pages = load_dataset(args.dataset, split=args.split, limit=args.limit)
     log = None if args.quiet else (lambda msg: print(msg, file=sys.stderr))
-    result = run_engine(
-        engine,
-        pages,
-        dataset=args.dataset,
-        split=args.split,
-        thresholds=args.iou,
-        perturbations=args.perturb,
-        progress=log,
-    )
-    out: Path = args.out or Path("results") / f"{args.engine}-{args.dataset}.json"
+    try:
+        result = run_engine(
+            engine,
+            pages,
+            dataset=args.dataset,
+            split=args.split,
+            thresholds=args.iou,
+            perturbations=args.perturb,
+            progress=log,
+        )
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    stem = f"{args.engine}-{args.dataset}-{args.split}" + (f"-n{args.limit}" if args.limit else "")
+    out: Path = args.out or Path("results") / f"{stem}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(markdown(summary_rows([result], iou=args.iou[0])))

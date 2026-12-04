@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from docgeom.datasets import DATASETS
 from docgeom.metrics import Counts, Scores
 from docgeom.runner import ORIGINAL, SCHEMA
 
@@ -81,7 +82,7 @@ def markdown(rows: Sequence[dict[str, Any]]) -> str:
     extra = sorted({t for r in rows for t in r["f1_at"]}, key=float)
     header = ["Engine", "Version", "Dataset", "Pages", f"P@{iou:g}", f"R@{iou:g}", f"F1@{iou:g}"]
     header += [f"F1@{t}" for t in extra]
-    header += ["Word acc", "CER", "Order τ", "s/page"]
+    header += ["Word acc", "CER (matched)", "Order τ", "s/page"]
     body = []
     for r in rows:
         body.append(
@@ -99,7 +100,7 @@ def markdown(rows: Sequence[dict[str, Any]]) -> str:
         for r in rows:
             values = [r["perturbed_f1"].get(p) for p in perturbations]
             known = [v for v in values if v is not None]
-            worst = min(known) - r["f1"] if known else None
+            worst = min(known) - r["f1"] if known and r["f1"] is not None else None
             body2.append(
                 [
                     r["engine"],
@@ -113,4 +114,6 @@ def markdown(rows: Sequence[dict[str, Any]]) -> str:
             "\n\n"
         )
         out += _table(header2, body2) + "\n"
+    datasets = sorted({r["dataset"].split("/")[0] for r in rows})
+    out += "\n" + "\n".join(f"- {d}: {DATASETS.get(d, 'unknown dataset')}" for d in datasets) + "\n"
     return out

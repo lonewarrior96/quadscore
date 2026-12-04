@@ -67,21 +67,25 @@ def ensure_funsd(cache_dir: Path | None = None, url: str = URL, sha256: str = SH
     """Download (once), verify and extract FUNSD. Returns the extracted ``dataset`` directory."""
     base = (cache_dir or cache_root()) / "funsd"
     root = base / "dataset"
-    if (root / SPLITS["test"] / "annotations").is_dir():
+    if root.is_dir():  # only ever created by the atomic rename below
         return root
     base.mkdir(parents=True, exist_ok=True)
     archive = base / "dataset.zip"
     if not archive.exists():
         print(f"Downloading FUNSD (~17 MB) from {url}\n{TERMS}", file=sys.stderr)
         partial = archive.with_suffix(".part")
-        with urllib.request.urlopen(url) as resp, partial.open("wb") as out:
+        with urllib.request.urlopen(url, timeout=60) as resp, partial.open("wb") as out:
             shutil.copyfileobj(resp, out)
         partial.rename(archive)
     digest = _sha256(archive)
     if digest != sha256:
         archive.unlink()
         raise ValueError(f"FUNSD checksum mismatch: got {digest}, expected {sha256}")
-    _safe_extract(archive, base)
+    staging = base / "staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    _safe_extract(archive, staging)
+    (staging / "dataset").rename(root)
+    staging.rmdir()
     return root
 
 

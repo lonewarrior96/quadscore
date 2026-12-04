@@ -94,3 +94,24 @@ def test_engines_lists_every_engine_without_loading_models(
     assert cli.main(["engines"]) == 0
     out = capsys.readouterr().out
     assert sorted(line.split()[0] for line in out.splitlines()) == sorted(ENGINES)
+
+
+def test_default_output_name_includes_split_and_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "get_engine", _oracle)
+    monkeypatch.chdir(tmp_path)
+    assert (
+        cli.main(["run", "--engine", "doctr", "--dataset", "synthetic", "--limit", "2", "--quiet"])
+        == 0
+    )
+    assert (tmp_path / "results" / "doctr-synthetic-test-n2.json").exists()
+
+
+def test_run_errors_on_empty_dataset(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(cli, "get_engine", _oracle)
+    monkeypatch.setattr(cli, "load_dataset", lambda *_a, **_k: iter([]))
+    assert cli.main(["run", "--engine", "doctr", "--dataset", "funsd"]) == 2
+    assert "no pages" in capsys.readouterr().err

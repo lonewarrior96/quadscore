@@ -34,6 +34,9 @@ def run_engine(
     """Return a JSON-ready result: per-variant, per-threshold counts (summed and per page)."""
     if not thresholds:
         raise ValueError("need at least one IoU threshold")
+    names = [p.name for p in perturbations]
+    if len(set(names)) != len(names):
+        raise ValueError(f"duplicate perturbations: {names}")
     variants: dict[str, dict[str, Any]] = {
         name: {"name": name, "seconds": 0.0, "counts": {}, "pages": []}
         for name in [ORIGINAL, *(p.name for p in perturbations)]
@@ -60,7 +63,10 @@ def run_engine(
             )
             if progress:
                 f1 = Scores.from_counts(page_counts[_key(thresholds[0])]).f1
-                progress(f"{page.id} [{name}] {len(preds)} words, F1 {f1:.3f}, {seconds:.2f}s")
+                shown = "n/a" if f1 is None else f"{f1:.3f}"
+                progress(f"{page.id} [{name}] {len(preds)} words, F1 {shown}, {seconds:.2f}s")
+    if n_pages == 0:
+        raise ValueError(f"dataset {dataset}/{split} yielded no pages")
     for name, v in variants.items():
         v["seconds"] = round(v["seconds"], 4)
         v["counts"] = {k: c.to_dict() for k, c in totals[name].items()}

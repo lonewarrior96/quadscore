@@ -131,5 +131,7 @@ def test_real_engine_reads_a_synthetic_page(name: str) -> None:
     preds = engine.recognize(page.image)
     s = Scores.from_counts(evaluate_page(page.words, preds, 0.5))
     # Clean black-on-white text: every engine should find most words and read most of them.
+    assert s.f1 is not None
     assert s.f1 > 0.8, s
+    assert s.word_accuracy is not None
     assert s.word_accuracy > 0.7, s

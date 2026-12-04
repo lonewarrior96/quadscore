@@ -39,17 +39,28 @@ def test_match_threshold_is_inclusive() -> None:
 
 def test_match_is_one_to_one_and_prefers_higher_iou() -> None:
     gts = [w("a", 0, 0, 2, 1)]
-    # p0 is exact (IoU 1); p1 covers 1.8 of 2 -> IoU 0.9; only p0 may match
+    # p0 covers 1.8 of 2 -> IoU 0.9; p1 is exact (IoU 1). Only the better one, p1, may match.
     preds = [w("a", 0, 0, 1.8, 1), w("a", 0, 0, 2, 1)]
     assert greedy_match(gts, preds, 0.5) == [(0, 1)]
 
 
-def test_match_greedy_resolves_conflict_globally() -> None:
+def test_match_each_prediction_goes_to_its_best_ground_truth() -> None:
     # g0=[0,4], g1=[3,7] (height 1). p0=[0,4] matches g0 with IoU 1 and g1 with 1/7.
     # p1=[3,6.5]: IoU with g1 = 3.5/4 = 0.875, with g0 = 1/(4+3.5-1) = 0.154.
     gts = [w("a", 0, 0, 4, 1), w("b", 3, 0, 7, 1)]
     preds = [w("a", 0, 0, 4, 1), w("b", 3, 0, 6.5, 1)]
     assert sorted(greedy_match(gts, preds, 0.1)) == [(0, 0), (1, 1)]
+
+
+def test_match_is_greedy_not_optimal() -> None:
+    # Documented behaviour (as in ICDAR-style protocols): the highest IoU pair is taken first even
+    # when another assignment would match more words.
+    # g0=[0,10], g1=[10,20] (height 1); p0=[1,11]: IoU with g0 = 9/11, with g1 = 1/19.
+    # p1=[0,9]: IoU with g0 = 0.9, with g1 = 0. Greedy: (g0,p1) at 0.9 first, then (g0,p0) is
+    # blocked and (g1,p0) at 1/19 is below the threshold.
+    gts = [w("a", 0, 0, 10, 1), w("b", 10, 0, 20, 1)]
+    preds = [w("a", 1, 0, 11, 1), w("a", 0, 0, 9, 1)]
+    assert greedy_match(gts, preds, 0.5) == [(0, 1)]
 
 
 def test_match_empty_inputs() -> None:
@@ -68,17 +79,22 @@ def test_scores_from_counts_hand_worked() -> None:
     assert s.f1 == pytest.approx(2 / 3)
 
 
-def test_scores_empty_page_conventions() -> None:
+def test_scores_undefined_ratios_are_none_not_perfect() -> None:
+    # Nothing to score: every ratio is undefined.
     both_empty = Scores.from_counts(Counts())
-    assert (both_empty.precision, both_empty.recall, both_empty.f1) == (1.0, 1.0, 1.0)
+    assert (both_empty.precision, both_empty.recall, both_empty.f1) == (None, None, None)
+    assert both_empty.word_accuracy is None
+    # A silent engine: precision undefined (not 1.0), recall 0, so F1 is 0.
     nothing_predicted = Scores.from_counts(Counts(n_gt=3))
     assert (nothing_predicted.precision, nothing_predicted.recall, nothing_predicted.f1) == (
-        1.0,
+        None,
         0.0,
         0.0,
     )
+    assert (nothing_predicted.word_accuracy, nothing_predicted.e2e_f1) == (0.0, 0.0)
+    # Predictions on a page without ground truth: precision 0, recall undefined, F1 0.
     all_false = Scores.from_counts(Counts(n_pred=2))
-    assert (all_false.precision, all_false.recall, all_false.f1) == (0.0, 1.0, 0.0)
+    assert (all_false.precision, all_false.recall, all_false.f1) == (0.0, None, 0.0)
 
 
 def test_counts_add_is_micro_average() -> None:

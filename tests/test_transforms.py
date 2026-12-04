@@ -50,21 +50,31 @@ def test_zero_rotation_is_identity() -> None:
     assert transform_points(m, [(13.5, 7.25)])[0] == pytest.approx((13.5, 7.25))
 
 
-@pytest.mark.parametrize("p", [Perturbation("rotate", 7), Perturbation("shear", -4)])
-def test_pixels_follow_the_matrix(p: Perturbation) -> None:
-    img = Image.new("L", (300, 200), 255)
-    ImageDraw.Draw(img).rectangle((60, 50, 65, 55), fill=0)  # 6x6 block, centre (63, 53)
-    m, _ = affine_for(p, 300, 200)
-    word = Word("x", to_relative(box_to_quad(60, 50, 66, 56), 300, 200))
-    out = perturb_page(Page("p", img.convert("RGB"), [word]), p)
-    arr = np.asarray(out.image.convert("L"))
-    ys, xs = np.nonzero(arr < 128)
-    expected = transform_points(m, [(63, 53)])[0]
-    assert (xs.mean() + 0.5, ys.mean() + 0.5) == pytest.approx(expected, abs=1.0)
-    # the transformed ground-truth polygon is centred on the same spot
-    cx = np.mean([x for x, _ in out.words[0].polygon]) * out.image.width
-    cy = np.mean([y for _, y in out.words[0].polygon]) * out.image.height
-    assert (cx, cy) == pytest.approx(expected, abs=1e-6)
+@pytest.mark.parametrize(
+    "p", [Perturbation("rotate", 7), Perturbation("rotate", -3), Perturbation("shear", -4)]
+)
+def test_ground_truth_polygons_stay_on_their_ink(p: Perturbation) -> None:
+    # Three 6x6 ink blocks far apart (near corners and the centre). After the perturbation, the
+    # darkness-weighted centroid of each block's pixels must sit on the centre of its transformed
+    # ground-truth polygon. Pixels go through Pillow; polygons go through our matrix.
+    width, height = 300, 200
+    img = Image.new("L", (width, height), 255)
+    words = []
+    for x0, y0 in [(10, 10), (147, 97), (280, 180)]:
+        ImageDraw.Draw(img).rectangle((x0, y0, x0 + 5, y0 + 5), fill=0)  # covers [x0, x0+6)
+        words.append(Word("x", to_relative(box_to_quad(x0, y0, x0 + 6, y0 + 6), width, height)))
+    out = perturb_page(Page("p", img.convert("RGB"), words), p)
+    dark = 255.0 - np.asarray(out.image.convert("L"), dtype=float)
+    ow, oh = out.image.size
+    for word in out.words:
+        cx = float(np.mean([x for x, _ in word.polygon])) * ow
+        cy = float(np.mean([y for _, y in word.polygon])) * oh
+        x_lo, y_lo = int(cx) - 8, int(cy) - 8
+        win = dark[y_lo : int(cy) + 9, x_lo : int(cx) + 9]
+        ys, xs = np.mgrid[y_lo : y_lo + win.shape[0], x_lo : x_lo + win.shape[1]]
+        # +0.5: pixel (i, j) covers [j, j+1) x [i, i+1), so its centre is at (j+0.5, i+0.5)
+        ink = (float((xs * win).sum() / win.sum()) + 0.5, float((ys * win).sum() / win.sum()) + 0.5)
+        assert ink == pytest.approx((cx, cy), abs=0.25)
 
 
 def test_perturb_page_keeps_text_group_and_id() -> None:
@@ -75,3 +85,9 @@ def test_perturb_page_keeps_text_group_and_id() -> None:
     assert out.id == "p1"
     assert (out.words[0].text, out.words[0].group) == ("hi", 3)
     assert out.image.size != page.image.size
+
+
+@pytest.mark.parametrize("spec", ["shear+46", "shear-89.9", "rotate+91", "rotate-180"])
+def test_angles_are_bounded(spec: str) -> None:
+    with pytest.raises(ValueError, match="within"):
+        Perturbation.parse(spec)
