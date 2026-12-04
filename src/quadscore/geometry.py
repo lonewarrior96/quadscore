@@ -8,7 +8,7 @@ import numpy as np
 import shapely
 from numpy.typing import NDArray
 
-from docgeom.types import Quad
+from quadscore.types import Quad
 
 
 def box_to_quad(xmin: float, ymin: float, xmax: float, ymax: float) -> Quad:

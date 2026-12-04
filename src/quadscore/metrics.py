@@ -12,8 +12,8 @@ from dataclasses import asdict, dataclass, fields
 
 import numpy as np
 
-from docgeom.geometry import iou_matrix
-from docgeom.types import Word
+from quadscore.geometry import iou_matrix
+from quadscore.types import Word
 
 
 def greedy_match(

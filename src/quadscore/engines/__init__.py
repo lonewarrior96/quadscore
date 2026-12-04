@@ -8,29 +8,29 @@ import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from docgeom.engines.base import Engine, EngineUnavailable
+from quadscore.engines.base import Engine, EngineUnavailable
 
 
 def _doctr() -> Engine:
-    from docgeom.engines.doctr_engine import DoctrEngine
+    from quadscore.engines.doctr_engine import DoctrEngine
 
     return DoctrEngine(assume_straight_pages=True)
 
 
 def _doctr_poly() -> Engine:
-    from docgeom.engines.doctr_engine import DoctrEngine
+    from quadscore.engines.doctr_engine import DoctrEngine
 
     return DoctrEngine(assume_straight_pages=False)
 
 
 def _rapidocr() -> Engine:
-    from docgeom.engines.rapidocr_engine import RapidOcrEngine
+    from quadscore.engines.rapidocr_engine import RapidOcrEngine
 
     return RapidOcrEngine()
 
 
 def _tesseract() -> Engine:
-    from docgeom.engines.tesseract_engine import TesseractEngine
+    from quadscore.engines.tesseract_engine import TesseractEngine
 
     return TesseractEngine()
 
@@ -38,7 +38,7 @@ def _tesseract() -> Engine:
 def _module_hint(module: str, extra: str) -> Callable[[], str | None]:
     def check() -> str | None:
         if importlib.util.find_spec(module) is None:
-            return f"pip install 'docgeom-eval[{extra}]'"
+            return f"pip install 'quadscore[{extra}]'"
         return None
 
     return check

@@ -5,7 +5,7 @@ from typing import Protocol
 
 from PIL import Image
 
-from docgeom.types import EngineInfo, Word
+from quadscore.types import EngineInfo, Word
 
 
 class EngineUnavailable(RuntimeError):

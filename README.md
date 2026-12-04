@@ -1,9 +1,9 @@
-# docgeom-eval
+# quadscore
 
 Compare OCR and text-detection **geometry** across engines on public document pages.
 
 Every engine reports boxes its own way: straight boxes or rotated polygons, pixel or relative
-coordinates, words or lines, in its own order. `docgeom-eval` converts them all to one format
+coordinates, words or lines, in its own order. `quadscore` converts them all to one format
 (a word with text, confidence and a 4-point polygon in relative page coordinates) and scores
 them the same way: detection precision/recall/F1 at several IoU thresholds, word accuracy, CER,
 reading order, and how much each score drops when the page is rotated or sheared by a few degrees.
@@ -14,14 +14,14 @@ Engines in v0.1: [docTR](https://github.com/mindee/doctr) (straight boxes and 4-
 ## Quickstart
 
 ```bash
-pip install -e '.[doctr,rapidocr]'      # engines are optional extras
-brew install tesseract                   # or: apt install tesseract-ocr
+pip install -e '.[doctr,rapidocr]'   # engines are optional extras
+brew install tesseract                # or: apt install tesseract-ocr
 
-docgeom engines                          # which engines are installed
-docgeom run --engine tesseract --dataset synthetic           # no download needed
-docgeom run --engine doctr --dataset funsd --limit 50 \
-    --perturb rotate+3 rotate-3 shear+3  # FUNSD is fetched on first use (~17 MB)
-docgeom compare results/*.json           # Markdown table (or --format json)
+quadscore engines                     # which engines are installed
+quadscore run --engine tesseract --dataset synthetic   # no download needed
+quadscore run --engine doctr --dataset funsd --limit 50 \
+    --perturb rotate+3 rotate-3 shear+3   # FUNSD is fetched on first use (~17 MB)
+quadscore compare results/*.json      # Markdown table (or --format json)
 ```
 
 `run` writes one JSON file per engine (per-page counts for every variant and IoU threshold) and
@@ -33,7 +33,8 @@ All 50 pages of the FUNSD test split, word level, default models and settings, o
 laptop CPU (Python 3.12, no GPU), run with `scripts/benchmark.sh` on 2026-12-04. Each page was
 also scored rotated by +3° and −3° and sheared by +3°. This is a small sample on one kind of
 document (noisy scanned forms); treat it as a smoke test of the method, not a leaderboard. Raw
-per-page counts are in [`docs/results/`](docs/results/).
+per-page counts are in [`docs/results/`](docs/results/). Those files are derived from FUNSD and fall
+under FUNSD's non-commercial terms, not under this project's Apache-2.0 licence.
 
 | Engine | Version | Dataset | Pages | P@0.5 | R@0.5 | F1@0.5 | F1@0.75 | Word acc | CER (matched) | Order τ | s/page |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -112,7 +113,7 @@ All counts are summed over pages first, then turned into scores (micro-average).
 
 | Name | Pages | Ground truth | Terms |
 |---|---|---|---|
-| `funsd` | 50 test / 149 train scanned forms | word boxes, text, entity groups | Non-commercial, research and educational use only ([terms](https://guillaumejaume.github.io/FUNSD/work/)). Downloaded from the authors' site on demand, SHA-256 checked, cached in `~/.cache/docgeom` (override with `DOCGEOM_CACHE`); never redistributed here. Cite Jaume et al., ICDAR-OST 2019. |
+| `funsd` | 50 test / 149 train scanned forms | word boxes, text, entity groups | Non-commercial, research and educational use only ([terms](https://guillaumejaume.github.io/FUNSD/work/)). Downloaded from the authors' site on demand, SHA-256 checked, cached in `~/.cache/quadscore` (override with `QUADSCORE_CACHE`); never redistributed here. Cite Jaume et al., ICDAR-OST 2019. |
 | `synthetic` | generated | exact word boxes | Generated at run time with Pillow's bundled font; part of this project (Apache-2.0). |
 
 ## Development
@@ -140,6 +141,14 @@ Every metric has hand-worked test cases with the arithmetic in comments
   can do when tuned.
 - Timing is wall-clock on one machine, single process, after the model is loaded.
 
+## Related work
+
+The author's upstream pull requests on the same topic: docTR
+[#2258](https://github.com/mindee/doctr/pull/2258) (export layout regions as straight boxes with
+`export_as_straight_boxes`) and RapidOCR [#792](https://github.com/RapidAI/RapidOCR/pull/792)
+(a benchmark command for OCR speed).
+
 ## Licence
 
-Apache-2.0. Datasets keep their own terms (see above).
+Apache-2.0 for the code. Datasets keep their own terms (see above); the FUNSD-derived files in
+`docs/results/` are covered by FUNSD's non-commercial terms.

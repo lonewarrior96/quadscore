@@ -1,4 +1,4 @@
-"""RapidOCR adapter. Needs ``pip install 'docgeom-eval[rapidocr]'``."""
+"""RapidOCR adapter. Needs ``pip install 'quadscore[rapidocr]'``."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-from docgeom.engines.base import EngineUnavailable, package_version
-from docgeom.geometry import to_relative
-from docgeom.types import EngineInfo, Quad, Word
+from quadscore.engines.base import EngineUnavailable, package_version
+from quadscore.geometry import to_relative
+from quadscore.types import EngineInfo, Quad, Word
 
 WordResult = tuple[str, float, Sequence[Sequence[float]] | None]
 
@@ -36,7 +36,7 @@ class RapidOcrEngine:
             from rapidocr import RapidOCR
         except ImportError as e:
             raise EngineUnavailable(
-                "RapidOCR is not installed: pip install 'docgeom-eval[rapidocr]'"
+                "RapidOCR is not installed: pip install 'quadscore[rapidocr]'"
             ) from e
         self._engine = RapidOCR()
         self.info = EngineInfo(

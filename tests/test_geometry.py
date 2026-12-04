@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from docgeom.geometry import box_to_quad, iou_matrix, polygon_iou, to_relative
-from docgeom.types import Quad
+from quadscore.geometry import box_to_quad, iou_matrix, polygon_iou, to_relative
+from quadscore.types import Quad
 
 
 def sq(x0: float, y0: float, x1: float, y1: float) -> Quad:

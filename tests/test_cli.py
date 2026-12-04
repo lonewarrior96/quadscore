@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from docgeom import cli
-from docgeom.datasets.synthetic import synthetic_pages
-from docgeom.engines import EngineUnavailable
-from docgeom.engines.base import Engine
+from quadscore import cli
+from quadscore.datasets.synthetic import synthetic_pages
+from quadscore.engines import EngineUnavailable
+from quadscore.engines.base import Engine
 from tests.conftest import OracleEngine
 
 
@@ -55,11 +55,11 @@ def test_run_reports_missing_engine(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     def missing(_name: str) -> Engine:
-        raise EngineUnavailable("docTR is not installed: pip install 'docgeom-eval[doctr]'")
+        raise EngineUnavailable("docTR is not installed: pip install 'quadscore[doctr]'")
 
     monkeypatch.setattr(cli, "get_engine", missing)
     assert cli.main(["run", "--engine", "doctr", "--dataset", "synthetic"]) == 2
-    assert "pip install 'docgeom-eval[doctr]'" in capsys.readouterr().err
+    assert "pip install 'quadscore[doctr]'" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -84,7 +84,7 @@ def test_limit_must_be_positive() -> None:
 def test_engines_lists_every_engine_without_loading_models(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from docgeom.engines import ENGINES, EngineSpec
+    from quadscore.engines import ENGINES, EngineSpec
 
     def boom() -> Engine:
         raise AssertionError("engines must not build models")

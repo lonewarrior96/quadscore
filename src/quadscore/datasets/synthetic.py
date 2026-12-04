@@ -6,8 +6,8 @@ import random
 
 from PIL import Image, ImageDraw, ImageFont
 
-from docgeom.geometry import box_to_quad, to_relative
-from docgeom.types import Page, Word
+from quadscore.geometry import box_to_quad, to_relative
+from quadscore.types import Page, Word
 
 VOCAB = (
     "total",

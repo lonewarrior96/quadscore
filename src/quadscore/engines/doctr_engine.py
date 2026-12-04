@@ -1,4 +1,4 @@
-"""docTR adapter. Needs ``pip install 'docgeom-eval[doctr]'``."""
+"""docTR adapter. Needs ``pip install 'quadscore[doctr]'``."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-from docgeom.engines.base import EngineUnavailable, package_version
-from docgeom.geometry import box_to_quad
-from docgeom.types import EngineInfo, Quad, Word
+from quadscore.engines.base import EngineUnavailable, package_version
+from quadscore.geometry import box_to_quad
+from quadscore.types import EngineInfo, Quad, Word
 
 DET_ARCH = "fast_base"
 RECO_ARCH = "crnn_vgg16_bn"
@@ -42,9 +42,7 @@ class DoctrEngine:
         try:
             from doctr.models import ocr_predictor
         except ImportError as e:
-            raise EngineUnavailable(
-                "docTR is not installed: pip install 'docgeom-eval[doctr]'"
-            ) from e
+            raise EngineUnavailable("docTR is not installed: pip install 'quadscore[doctr]'") from e
         self._predictor = ocr_predictor(
             det_arch=DET_ARCH,
             reco_arch=RECO_ARCH,

@@ -16,7 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 from PIL import Image
 
-from docgeom.types import Page, Point, Quad, Word
+from quadscore.types import Page, Point, Quad, Word
 
 Kind = Literal["rotate", "shear"]
 #: Rotation is fine at any angle up to a quarter turn; shear grows the canvas by tan(angle).

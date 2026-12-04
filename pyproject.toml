@@ -3,14 +3,14 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "docgeom-eval"
+name = "quadscore"
 version = "0.1.0"
 description = "Compare OCR and text-detection geometry across engines: one polygon format, honest metrics."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{ name = "docgeom-eval contributors" }]
+authors = [{ name = "quadscore contributors" }]
 keywords = ["ocr", "text-detection", "evaluation", "benchmark", "doctr", "rapidocr", "tesseract"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -28,6 +28,11 @@ dependencies = [
   "shapely>=2.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/lonewarrior96/quadscore"
+Source = "https://github.com/lonewarrior96/quadscore"
+Issues = "https://github.com/lonewarrior96/quadscore/issues"
+
 [project.optional-dependencies]
 doctr = ["python-doctr>=1.0"]
 rapidocr = ["rapidocr>=3.0", "onnxruntime>=1.17"]
@@ -35,10 +40,10 @@ rapidocr = ["rapidocr>=3.0", "onnxruntime>=1.17"]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [project.scripts]
-docgeom = "docgeom.cli:main"
+quadscore = "quadscore.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/docgeom"]
+packages = ["src/quadscore"]
 
 [tool.ruff]
 line-length = 100
@@ -56,7 +61,7 @@ markers = ["engine: runs a real OCR engine (needs the optional extra; deselect w
 [tool.mypy]
 python_version = "3.10"
 strict = true
-files = ["src/docgeom", "tests"]
+files = ["src/quadscore", "tests"]
 
 [[tool.mypy.overrides]]
 module = ["doctr.*", "rapidocr.*", "shapely.*"]

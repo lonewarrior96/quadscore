@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 
-from docgeom.datasets.synthetic import synthetic_pages
-from docgeom.metrics import Counts, Scores
-from docgeom.report import load_run, markdown, summary_rows
-from docgeom.runner import run_engine
-from docgeom.transforms import Perturbation, perturb_page
+from quadscore.datasets.synthetic import synthetic_pages
+from quadscore.metrics import Counts, Scores
+from quadscore.report import load_run, markdown, summary_rows
+from quadscore.runner import run_engine
+from quadscore.transforms import Perturbation, perturb_page
 from tests.conftest import OracleEngine
 
 
@@ -93,7 +93,7 @@ def test_markdown_table_has_expected_rows(tmp_path: Path) -> None:
 def test_load_run_rejects_other_json(tmp_path: Path) -> None:
     path = tmp_path / "x.json"
     path.write_text("{}")
-    with pytest.raises(ValueError, match="docgeom-run/1"):
+    with pytest.raises(ValueError, match="quadscore-run/1"):
         load_run(path)
 
 

@@ -7,9 +7,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from docgeom.datasets import DATASETS
-from docgeom.metrics import Counts, Scores
-from docgeom.runner import ORIGINAL, SCHEMA
+from quadscore.datasets import DATASETS
+from quadscore.metrics import Counts, Scores
+from quadscore.runner import ORIGINAL, SCHEMA
 
 
 def load_run(path: Path) -> dict[str, Any]:

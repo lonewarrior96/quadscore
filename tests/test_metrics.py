@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from docgeom.geometry import box_to_quad
-from docgeom.metrics import (
+from quadscore.geometry import box_to_quad
+from quadscore.metrics import (
     Counts,
     Scores,
     evaluate_page,
@@ -13,7 +13,7 @@ from docgeom.metrics import (
     kendall_counts,
     levenshtein,
 )
-from docgeom.types import Word
+from quadscore.types import Word
 
 
 def w(text: str, x0: float, y0: float, x1: float, y1: float, group: int = 0) -> Word:

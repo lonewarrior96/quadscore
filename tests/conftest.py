@@ -4,7 +4,7 @@ import hashlib
 
 from PIL import Image
 
-from docgeom.types import EngineInfo, Page, Word
+from quadscore.types import EngineInfo, Page, Word
 
 
 def image_key(image: Image.Image) -> str:

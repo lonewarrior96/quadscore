@@ -7,13 +7,13 @@ import time
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
-from docgeom import __version__
-from docgeom.engines.base import Engine
-from docgeom.metrics import Counts, Scores, evaluate_page
-from docgeom.transforms import Perturbation, perturb_page
-from docgeom.types import Page
+from quadscore import __version__
+from quadscore.engines.base import Engine
+from quadscore.metrics import Counts, Scores, evaluate_page
+from quadscore.transforms import Perturbation, perturb_page
+from quadscore.types import Page
 
-SCHEMA = "docgeom-run/1"
+SCHEMA = "quadscore-run/1"
 ORIGINAL = "original"
 
 

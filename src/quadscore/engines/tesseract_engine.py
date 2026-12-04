@@ -9,9 +9,9 @@ import subprocess
 
 from PIL import Image
 
-from docgeom.engines.base import EngineUnavailable
-from docgeom.geometry import box_to_quad, to_relative
-from docgeom.types import EngineInfo, Word
+from quadscore.engines.base import EngineUnavailable
+from quadscore.geometry import box_to_quad, to_relative
+from quadscore.types import EngineInfo, Word
 
 WORD_LEVEL = "5"
 

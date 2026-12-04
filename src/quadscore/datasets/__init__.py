@@ -1,13 +1,13 @@
-"""Dataset registry. Every dataset yields :class:`docgeom.types.Page` objects."""
+"""Dataset registry. Every dataset yields :class:`quadscore.types.Page` objects."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
 
-from docgeom.datasets.funsd import TERMS as FUNSD_TERMS
-from docgeom.datasets.funsd import load_funsd
-from docgeom.datasets.synthetic import synthetic_pages
-from docgeom.types import Page
+from quadscore.datasets.funsd import TERMS as FUNSD_TERMS
+from quadscore.datasets.funsd import load_funsd
+from quadscore.datasets.synthetic import synthetic_pages
+from quadscore.types import Page
 
 DATASETS: dict[str, str] = {
     "funsd": "FUNSD forms, word boxes. " + FUNSD_TERMS,

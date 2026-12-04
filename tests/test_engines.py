@@ -7,12 +7,12 @@ import sys
 
 import pytest
 
-from docgeom.datasets.synthetic import synthetic_pages
-from docgeom.engines import ENGINES, EngineUnavailable, get_engine
-from docgeom.engines.doctr_engine import geometry_to_quad, words_from_export
-from docgeom.engines.rapidocr_engine import words_from_word_results
-from docgeom.engines.tesseract_engine import parse_tsv
-from docgeom.metrics import Scores, evaluate_page
+from quadscore.datasets.synthetic import synthetic_pages
+from quadscore.engines import ENGINES, EngineUnavailable, get_engine
+from quadscore.engines.doctr_engine import geometry_to_quad, words_from_export
+from quadscore.engines.rapidocr_engine import words_from_word_results
+from quadscore.engines.tesseract_engine import parse_tsv
+from quadscore.metrics import Scores, evaluate_page
 
 
 def test_doctr_straight_and_polygon_geometry() -> None:
@@ -96,8 +96,8 @@ def test_missing_hints(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(shutil, "which", lambda _name: None)
     assert ENGINES["tesseract"].missing() == "install the tesseract binary"
     monkeypatch.setattr("importlib.util.find_spec", lambda _name: None)
-    assert ENGINES["doctr"].missing() == "pip install 'docgeom-eval[doctr]'"
-    assert ENGINES["rapidocr"].missing() == "pip install 'docgeom-eval[rapidocr]'"
+    assert ENGINES["doctr"].missing() == "pip install 'quadscore[doctr]'"
+    assert ENGINES["rapidocr"].missing() == "pip install 'quadscore[rapidocr]'"
 
 
 def test_unknown_engine() -> None:
@@ -113,7 +113,7 @@ def test_missing_python_engine_is_a_clear_error(
     monkeypatch: pytest.MonkeyPatch, engine: str, module: str
 ) -> None:
     monkeypatch.setitem(sys.modules, module, None)  # makes `import module` raise ImportError
-    with pytest.raises(EngineUnavailable, match="pip install 'docgeom-eval\\["):
+    with pytest.raises(EngineUnavailable, match="pip install 'quadscore\\["):
         get_engine(engine)
 
 

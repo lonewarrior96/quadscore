@@ -20,8 +20,8 @@ from typing import Any
 
 from PIL import Image
 
-from docgeom.geometry import box_to_quad, to_relative
-from docgeom.types import Page, Word
+from quadscore.geometry import box_to_quad, to_relative
+from quadscore.types import Page, Word
 
 URL = "https://guillaumejaume.github.io/FUNSD/dataset.zip"
 SHA256 = "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f"
@@ -33,7 +33,7 @@ SPLITS = {"train": "training_data", "test": "testing_data"}
 
 
 def cache_root() -> Path:
-    return Path(os.environ.get("DOCGEOM_CACHE", Path.home() / ".cache" / "docgeom"))
+    return Path(os.environ.get("QUADSCORE_CACHE", Path.home() / ".cache" / "quadscore"))
 
 
 def _sha256(path: Path) -> str:

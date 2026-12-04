@@ -10,9 +10,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from docgeom.datasets import load_dataset
-from docgeom.datasets.funsd import ensure_funsd, load_funsd, parse_annotation
-from docgeom.datasets.synthetic import synthetic_pages
+from quadscore.datasets import load_dataset
+from quadscore.datasets.funsd import ensure_funsd, load_funsd, parse_annotation
+from quadscore.datasets.synthetic import synthetic_pages
 
 
 def test_synthetic_pages_are_deterministic_and_inside_the_page() -> None:

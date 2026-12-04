@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from docgeom.geometry import box_to_quad, to_relative
-from docgeom.transforms import Perturbation, affine_for, perturb_page, transform_points
-from docgeom.types import Page, Word
+from quadscore.geometry import box_to_quad, to_relative
+from quadscore.transforms import Perturbation, affine_for, perturb_page, transform_points
+from quadscore.types import Page, Word
 
 
 def test_parse_and_name_round_trip() -> None:

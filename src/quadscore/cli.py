@@ -1,4 +1,4 @@
-"""Command line: ``docgeom engines | download | run | compare``."""
+"""Command line: ``quadscore engines | download | run | compare``."""
 
 from __future__ import annotations
 
@@ -8,13 +8,13 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from docgeom import __version__
-from docgeom.datasets import DATASETS, load_dataset
-from docgeom.datasets.funsd import ensure_funsd
-from docgeom.engines import ENGINES, EngineUnavailable, get_engine
-from docgeom.report import load_run, markdown, summary_rows
-from docgeom.runner import run_engine
-from docgeom.transforms import Perturbation
+from quadscore import __version__
+from quadscore.datasets import DATASETS, load_dataset
+from quadscore.datasets.funsd import ensure_funsd
+from quadscore.engines import ENGINES, EngineUnavailable, get_engine
+from quadscore.report import load_run, markdown, summary_rows
+from quadscore.runner import run_engine
+from quadscore.transforms import Perturbation
 
 
 def _floats(text: str) -> list[float]:
@@ -35,7 +35,7 @@ def _perturbation(text: str) -> Perturbation:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="docgeom", description=__doc__)
+    parser = argparse.ArgumentParser(prog="quadscore", description=__doc__)
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
