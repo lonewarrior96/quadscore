@@ -127,7 +127,11 @@ def test_missing_tesseract_binary_is_a_clear_error(monkeypatch: pytest.MonkeyPat
 @pytest.mark.parametrize("name", sorted(ENGINES))
 def test_real_engine_reads_a_synthetic_page(name: str) -> None:
     page = synthetic_pages(1)[0]
-    engine = get_engine(name)
+    try:
+        engine = get_engine(name)
+    except EngineUnavailable as e:
+        # `pytest -m engine` checks the engines that are installed; the extras are optional
+        pytest.skip(str(e))
     preds = engine.recognize(page.image)
     s = Scores.from_counts(evaluate_page(page.words, preds, 0.5))
     # Clean black-on-white text: every engine should find most words and read most of them.
