@@ -1,0 +1,33 @@
+name: Bug report
+description: Something is wrong (a crash, a wrong score, a bad conversion)
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+      placeholder: |
+        quadscore run --engine easyocr --dataset synthetic
+        Expected ..., got ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or traceback
+      render: text
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Output of `quadscore engines`, `python --version`, OS and CPU/GPU.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: Any page I attached is public and I am allowed to share it.

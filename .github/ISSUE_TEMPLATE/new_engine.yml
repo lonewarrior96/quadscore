@@ -1,0 +1,36 @@
+name: New engine
+description: Ask for (or offer to write) an adapter for another OCR or text-detection engine
+labels: [engine]
+body:
+  - type: input
+    id: engine
+    attributes:
+      label: Engine
+      description: Name and link to the project.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence of the code and the model weights
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What it returns
+      description: >-
+        Word, line or character boxes? Straight boxes or polygons? Pixel or relative coordinates?
+        A short sample of real output helps the most.
+      render: text
+  - type: textarea
+    id: install
+    attributes:
+      label: Install
+      description: pip package, extra system packages, and whether it runs on CPU.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to write the adapter (see CONTRIBUTING.md, "Add an engine").
