@@ -169,4 +169,8 @@ def test_synthetic_run_explains_strict_iou(
     out = tmp_path / "r.json"
     argv = ["run", "--engine", "tesseract", "--dataset", "synthetic", "--limit", "2"]
     assert cli.main([*argv, "--out", str(out), "--quiet"]) == 0
-    assert "box tightness" in capsys.readouterr().err
+    stdout = capsys.readouterr().out
+    # One line under the table, in the same stream, so it is read with the numbers.
+    assert "box tightness" in stdout
+    assert stdout.index("| oracle |") < stdout.index("box tightness")
+    assert len([line for line in stdout.splitlines() if "box tightness" in line]) == 1

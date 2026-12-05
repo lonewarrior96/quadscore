@@ -31,9 +31,8 @@ EPILOG = """examples:
   quadscore compare results/*.json"""
 
 SYNTHETIC_NOTE = (
-    "note: synthetic ground truth is the font's text box plus 2 px. Engines draw their own box "
-    "tightness, so F1 at IoU 0.75 stays well below 1 even on clean pages; that is box "
-    "tightness, not misread words."
+    "Note: F1@0.75 < 1 on synthetic pages is box tightness (ground truth is the font's text box "
+    "plus 2 px), not misread words.\n"
 )
 
 
@@ -181,7 +180,7 @@ def _run(args: argparse.Namespace) -> int:
     out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(markdown(summary_rows([result], iou=args.iou[0])))
     if args.dataset == "synthetic":
-        print(SYNTHETIC_NOTE, file=sys.stderr)
+        print(SYNTHETIC_NOTE)
     print(f"wrote {out}", file=sys.stderr)
     return 0
 
