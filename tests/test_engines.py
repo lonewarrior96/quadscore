@@ -137,6 +137,25 @@ def test_paddleocr_rotated_token_corners_are_kept() -> None:
     assert words[0].polygon == ((0.0, 0.0), (0.2, 0.02), (0.19, 0.12), (-0.01, 0.1))
 
 
+def test_paddleocr_upright_token_boxes_follow_a_tilted_line() -> None:
+    # PaddleOCR cuts the line's axis-aligned span, so token boxes are upright even when the
+    # line polygon (rec_polys) is tilted. With the polygon they are re-seated along it.
+    line = ((0.0, 0.0), (100.0, 10.0), (100.0, 30.0), (0.0, 20.0))  # top edge rises 10 per 100
+    upright = [_box(0, 40, 0, 30), _box(60, 100, 0, 30)]
+    words = words_from_word_tokens(
+        [["ab", "cd"]], [[*upright]], [0.5], width=1, height=1, line_polys=[line]
+    )
+    assert words[0].text == "abcd"
+    assert words[0].polygon == ((0.0, 0.0), (100.0, 10.0), (100.0, 30.0), (0.0, 20.0))
+    words = words_from_word_tokens(
+        [["ab", " cd"]], [[*upright]], [0.5], width=1, height=1, line_polys=[line]
+    )
+    assert [w.polygon for w in words] == [
+        ((0.0, 0.0), (40.0, 4.0), (40.0, 24.0), (0.0, 20.0)),
+        ((60.0, 6.0), (100.0, 10.0), (100.0, 30.0), (60.0, 26.0)),
+    ]
+
+
 def test_paddleocr_mismatched_tokens_are_an_error() -> None:
     with pytest.raises(ValueError, match="tokens"):
         words_from_word_tokens([["a", "b"]], [[_box(0, 1)]], [0.5], width=10, height=10)
