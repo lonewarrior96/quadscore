@@ -11,7 +11,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "quadscore contributors" }]
-keywords = ["ocr", "text-detection", "evaluation", "benchmark", "doctr", "rapidocr", "tesseract"]
+keywords = ["ocr", "text-detection", "evaluation", "benchmark", "doctr", "rapidocr", "tesseract", "easyocr", "paddleocr"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: Apache Software License",
@@ -36,6 +36,10 @@ Issues = "https://github.com/lonewarrior96/quadscore/issues"
 [project.optional-dependencies]
 doctr = ["python-doctr>=1.0"]
 rapidocr = ["rapidocr>=3.0", "onnxruntime>=1.17"]
+easyocr = ["easyocr>=1.7"]
+# PaddleOCR pins its own numpy and OpenCV builds; a separate virtualenv avoids clashes with the
+# other engines (scripts/benchmark.sh uses .venv-paddle for it).
+paddleocr = ["paddleocr>=3.0", "paddlepaddle>=3.0"]
 # Tesseract needs the `tesseract` binary on PATH (e.g. `brew install tesseract`); no Python extra.
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
@@ -64,5 +68,5 @@ strict = true
 files = ["src/quadscore", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["doctr.*", "rapidocr.*", "shapely.*"]
+module = ["doctr.*", "rapidocr.*", "shapely.*", "easyocr.*", "paddleocr.*"]
 ignore_missing_imports = true

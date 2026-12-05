@@ -10,6 +10,8 @@ import pytest
 from quadscore.datasets.synthetic import synthetic_pages
 from quadscore.engines import ENGINES, EngineUnavailable, get_engine
 from quadscore.engines.doctr_engine import geometry_to_quad, words_from_export
+from quadscore.engines.easyocr_engine import words_from_readtext
+from quadscore.engines.paddleocr_engine import words_from_word_tokens
 from quadscore.engines.rapidocr_engine import words_from_word_results
 from quadscore.engines.tesseract_engine import parse_tsv
 from quadscore.metrics import Scores, evaluate_page
@@ -75,6 +77,73 @@ def test_rapidocr_word_results_to_relative_quads() -> None:
     assert words[1].confidence == 0.8
 
 
+def test_easyocr_readtext_to_relative_quads() -> None:
+    # readtext() returns (pixel corners, text, confidence); corners may be numpy ints or floats,
+    # and rotated ("free") boxes are 4 arbitrary corners.
+    results: list[tuple[list[list[float]], str, float]] = [
+        ([[10, 20], [50, 20], [50, 40], [10, 40]], "Date", 0.99),
+        ([[0, 0], [1, 0], [1, 1], [0, 1]], "  ", 0.5),
+        ([[100.0, 100.0], [200.0, 110.0], [198.0, 130.0], [98.0, 120.0]], "Total", 0.8),
+    ]
+    words = words_from_readtext(results, width=200, height=200)
+    assert [w.text for w in words] == ["Date", "Total"]
+    assert words[0].polygon == ((0.05, 0.1), (0.25, 0.1), (0.25, 0.2), (0.05, 0.2))
+    assert words[1].polygon == ((0.5, 0.5), (1.0, 0.55), (0.99, 0.65), (0.49, 0.6))
+    assert words[1].confidence == 0.8
+
+
+def _box(x0: float, x1: float, y0: float = 10, y1: float = 20) -> tuple[tuple[float, float], ...]:
+    return ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+
+
+def test_paddleocr_tokens_are_rejoined_at_whitespace() -> None:
+    # PaddleOCR splits a line into tokens and also splits punctuation off a word: "ATT." comes
+    # back as "ATT" + ". ". Tokens are joined until whitespace; the word's polygon runs from the
+    # first token's left edge to the last token's right edge.
+    text_word = [
+        ["ATT", ". ", "GEN", " ", "Fax", ":", "614"],
+        ["Dec", " '", "98"],
+        [" "],
+    ]
+    regions = [
+        [
+            _box(0, 30),
+            _box(30, 35),
+            _box(40, 70),
+            _box(70, 75),
+            _box(80, 100),
+            _box(100, 104),
+            _box(110, 140),
+        ],
+        [_box(0, 30, 50, 60), _box(32, 36, 50, 60), _box(36, 50, 50, 60)],
+        [_box(0, 5)],
+    ]
+    words = words_from_word_tokens(text_word, regions, [0.9, 0.8, 0.1], width=200, height=100)
+    assert [w.text for w in words] == ["ATT.", "GEN", "Fax:614", "Dec", "'98"]
+    assert words[0].polygon == ((0.0, 0.1), (0.175, 0.1), (0.175, 0.2), (0.0, 0.2))
+    assert words[2].polygon == ((0.4, 0.1), (0.7, 0.1), (0.7, 0.2), (0.4, 0.2))
+    assert words[4].polygon == ((0.16, 0.5), (0.25, 0.5), (0.25, 0.6), (0.16, 0.6))
+    # PaddleOCR scores lines, not words: every word gets its line's score.
+    assert [w.confidence for w in words] == [0.9, 0.9, 0.9, 0.8, 0.8]
+
+
+def test_paddleocr_rotated_token_corners_are_kept() -> None:
+    # A tilted line: the joined polygon keeps the tilt (first token's left corners, last
+    # token's right corners), so it is not flattened to a straight box.
+    t1 = ((0.0, 0.0), (10.0, 1.0), (9.0, 11.0), (-1.0, 10.0))
+    t2 = ((10.0, 1.0), (20.0, 2.0), (19.0, 12.0), (9.0, 11.0))
+    words = words_from_word_tokens([["ab", "c"]], [[t1, t2]], [0.5], width=100, height=100)
+    assert words[0].text == "abc"
+    assert words[0].polygon == ((0.0, 0.0), (0.2, 0.02), (0.19, 0.12), (-0.01, 0.1))
+
+
+def test_paddleocr_mismatched_tokens_are_an_error() -> None:
+    with pytest.raises(ValueError, match="tokens"):
+        words_from_word_tokens([["a", "b"]], [[_box(0, 1)]], [0.5], width=10, height=10)
+    with pytest.raises(ValueError, match="lines"):
+        words_from_word_tokens([["a"]], [[_box(0, 1)]], [], width=10, height=10)
+
+
 TSV = (
     "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
     "1\t1\t0\t0\t0\t0\t0\t0\t100\t50\t-1\t\n"
@@ -98,6 +167,8 @@ def test_missing_hints(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("importlib.util.find_spec", lambda _name: None)
     assert ENGINES["doctr"].missing() == "pip install 'quadscore[doctr]'"
     assert ENGINES["rapidocr"].missing() == "pip install 'quadscore[rapidocr]'"
+    assert ENGINES["easyocr"].missing() == "pip install 'quadscore[easyocr]'"
+    assert ENGINES["paddleocr"].missing() == "pip install 'quadscore[paddleocr]'"
 
 
 def test_unknown_engine() -> None:
@@ -107,7 +178,13 @@ def test_unknown_engine() -> None:
 
 @pytest.mark.parametrize(
     ("engine", "module"),
-    [("doctr", "doctr.models"), ("doctr-poly", "doctr.models"), ("rapidocr", "rapidocr")],
+    [
+        ("doctr", "doctr.models"),
+        ("doctr-poly", "doctr.models"),
+        ("rapidocr", "rapidocr"),
+        ("easyocr", "easyocr"),
+        ("paddleocr", "paddleocr"),
+    ],
 )
 def test_missing_python_engine_is_a_clear_error(
     monkeypatch: pytest.MonkeyPatch, engine: str, module: str
