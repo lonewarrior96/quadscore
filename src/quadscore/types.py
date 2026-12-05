@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
-from PIL import Image
+if TYPE_CHECKING:
+    from PIL import Image
 
 Point = tuple[float, float]
 #: Four corners, clockwise from top-left for axis-aligned boxes. Coordinates are relative to the

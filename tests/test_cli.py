@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -115,3 +117,56 @@ def test_run_errors_on_empty_dataset(
     monkeypatch.setattr(cli, "load_dataset", lambda *_a, **_k: iter([]))
     assert cli.main(["run", "--engine", "doctr", "--dataset", "funsd"]) == 2
     assert "no pages" in capsys.readouterr().err
+
+
+def test_cli_import_does_not_load_heavy_modules() -> None:
+    # `quadscore --help` and `quadscore engines` should start fast: numpy, shapely, Pillow and
+    # the engines are imported only by the commands that need them.
+    code = (
+        "import sys, quadscore.cli\n"
+        "heavy = {'numpy', 'shapely', 'PIL', 'torch', 'doctr', 'rapidocr', 'easyocr',"
+        " 'paddleocr'}\n"
+        "print(sorted(heavy & {m.split('.')[0] for m in sys.modules}))\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
+
+
+def test_help_explains_options(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    top = capsys.readouterr().out
+    assert "``" not in top
+    with pytest.raises(SystemExit):
+        cli.main(["run", "--help"])
+    run_help = " ".join(capsys.readouterr().out.split())
+    for text in ("rotate+3", "shear-2", "default: test", "funsd", "synthetic", "tesseract"):
+        assert text in run_help, text
+    with pytest.raises(SystemExit):
+        cli.main(["compare", "--help"])
+    assert "result files" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv", [["compare"], ["compare", "results/*.json"]])
+def test_compare_without_result_files_says_what_to_do(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+) -> None:
+    # An unmatched shell glob reaches us as the literal pattern.
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(argv) == 2
+    err = capsys.readouterr().err
+    assert "no result files" in err
+    assert "quadscore run" in err
+
+
+def test_synthetic_run_explains_strict_iou(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(cli, "get_engine", _oracle)
+    out = tmp_path / "r.json"
+    argv = ["run", "--engine", "tesseract", "--dataset", "synthetic", "--limit", "2"]
+    assert cli.main([*argv, "--out", str(out), "--quiet"]) == 0
+    assert "box tightness" in capsys.readouterr().err
