@@ -1,40 +1,67 @@
 # quadscore
 
-Compare OCR and text-detection **geometry** across engines on public document pages.
+[![CI](https://github.com/lonewarrior96/quadscore/actions/workflows/ci.yml/badge.svg)](https://github.com/lonewarrior96/quadscore/actions/workflows/ci.yml)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.10 | 3.11 | 3.12 | 3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
+<!-- TODO after the first PyPI release:
+[![PyPI](https://img.shields.io/pypi/v/quadscore.svg)](https://pypi.org/project/quadscore/)
+-->
 
-Every engine reports boxes its own way: straight boxes or rotated polygons, pixel or relative
-coordinates, words or lines, in its own order. `quadscore` converts them all to one format
-(a word with text, confidence and a 4-point polygon in relative page coordinates) and scores
-them the same way: detection precision/recall/F1 at several IoU thresholds, word accuracy, CER,
-reading order, and how much each score drops when the page is rotated or sheared by a few degrees.
+**Tilt a scanned page by 3° and an OCR engine that returns straight boxes loses about 0.09 word
+F1; the same engine returning 4-point polygons loses about 0.02 (docTR, 50 FUNSD pages).**
+`quadscore` measures that for any engine: one box format, one set of metrics, clean and tilted pages.
 
-Engines in v0.1: [docTR](https://github.com/mindee/doctr) (straight boxes and 4-point polygons),
-[RapidOCR](https://github.com/RapidAI/RapidOCR) and [Tesseract](https://github.com/tesseract-ocr/tesseract).
+- **Why:** every OCR engine reports boxes its own way (straight or rotated, pixels or fractions,
+  words or lines), so comparing engines usually means writing a new converter and a new scorer.
+- **What:** adapters for five engines (docTR in two modes), detection P/R/F1 at several IoU thresholds, word accuracy,
+  CER, reading order, and the score drop on rotated or sheared copies of each page.
+- **Honest by design:** undefined ratios are `n/a`, not 1.0; every metric has hand-worked tests;
+  raw per-page counts for every published number are in [`docs/results/`](docs/results/).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lonewarrior96/quadscore/main/docs/assets/robustness.png"
+       alt="Dot plot: word F1 at IoU 0.5 per OCR engine on original FUNSD pages and on the worst of rotate ±3° and shear 3°. Polygon output loses least." width="760">
+</p>
 
 ## Quickstart
 
 ```bash
-pip install -e '.[doctr,rapidocr]'   # engines are optional extras
-brew install tesseract                # or: apt install tesseract-ocr
+git clone https://github.com/lonewarrior96/quadscore && cd quadscore
+python -m venv .venv && . .venv/bin/activate
+pip install -e .                      # the core only: no OCR engine, installs in seconds
+brew install tesseract                # or: sudo apt install tesseract-ocr
 
 quadscore engines                     # which engines are installed
 quadscore run --engine tesseract --dataset synthetic   # no download needed
-quadscore run --engine doctr --dataset funsd --limit 50 \
-    --perturb rotate+3 rotate-3 shear+3   # FUNSD is fetched on first use (~17 MB)
 quadscore compare results/*.json      # Markdown table (or --format json)
 ```
 
+Then add the engines you care about (each is an optional extra; docTR and EasyOCR pull in
+PyTorch) and score real pages:
+
+```bash
+pip install -e '.[doctr,rapidocr,easyocr]'
+quadscore run --engine doctr --dataset funsd --limit 50 \
+    --perturb rotate+3 rotate-3 shear+3   # FUNSD is fetched on first use (~17 MB)
+```
+
+Once quadscore is on PyPI (not yet), the clone is optional:
+
+```bash
+pip install quadscore                 # or e.g. pip install 'quadscore[doctr,rapidocr]'
+```
+
 `run` writes one JSON file per engine (per-page counts for every variant and IoU threshold) and
-prints a summary table. `compare` builds the table from any number of those files.
+prints a summary table. `compare` builds the table from any number of those files. On the
+synthetic pages, F1 at IoU 0.75 stays well below 1 even when every word is read: the ground
+truth is the font's text box plus 2 px, and each engine draws its own box tightness.
 
 ## Results (local CPU run, small sample)
 
-All 50 pages of the FUNSD test split, word level, default models and settings, one Apple M5 Pro
-laptop CPU (Python 3.12, no GPU), run with `scripts/benchmark.sh` on 2026-12-04. Each page was
-also scored rotated by +3° and −3° and sheared by +3°. This is a small sample on one kind of
-document (noisy scanned forms); treat it as a smoke test of the method, not a leaderboard. Raw
-per-page counts are in [`docs/results/`](docs/results/). Those files are derived from FUNSD and fall
-under FUNSD's non-commercial terms, not under this project's Apache-2.0 licence.
+All 50 pages of the FUNSD test split, word level, default models and settings except where the
+conversion table says otherwise, one Apple M5 Pro laptop CPU (Python 3.12, no GPU), run with
+`scripts/benchmark.sh`. Each page was also scored rotated by +3° and −3° and sheared by +3°.
+FUNSD is non-commercial; see [Datasets](#datasets) for its terms.
 
 | Engine | Version | Dataset | Pages | P@0.5 | R@0.5 | F1@0.5 | F1@0.75 | Word acc | CER (matched) | Order τ | s/page |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -52,9 +79,11 @@ Robustness (same pages rotated or sheared; ground truth moved by the same matrix
 | doctr | 0.835 | 0.739 | 0.750 | 0.827 | -0.095 |
 | doctr-poly | 0.868 | 0.846 | 0.846 | 0.861 | -0.023 |
 
-- funsd: FUNSD forms, word boxes. FUNSD terms of use: non-commercial, research and educational purposes only (https://guillaumejaume.github.io/FUNSD/work/).
+**Takeaway:** if your pages can arrive tilted, box shape matters as much as the model: the same
+docTR models lose a quarter as much F1 to a 3° tilt when they return polygons.
 
-What the run shows, without reading more into it than 50 pages allow:
+What the run shows, without reading more into it than 50 pages of one kind of document (noisy
+scanned forms) allow; treat it as a smoke test of the method, not a leaderboard:
 
 - Straight boxes pay for rotation. Rotating the page by 3° costs docTR with straight boxes
   about 0.09 F1; the same docTR models with 4-point polygons (`doctr-poly`) lose about 0.02.
@@ -67,6 +96,15 @@ What the run shows, without reading more into it than 50 pages allow:
 - Reading order inside FUNSD entities is nearly perfect for all engines (τ ≥ 0.97). Entities
   are short, so this metric says little on FUNSD.
 
+## Why not an existing scorer?
+
+- [`doctr.utils.metrics`](https://github.com/mindee/doctr/blob/main/doctr/utils/metrics.py)
+  scores box or polygon arrays you pass in; it does not run other engines, convert their output,
+  score reading order or perturb pages.
+- [dinglehopper](https://github.com/qurator-spk/dinglehopper) (used in OCR-D workflows) compares
+  text (CER/WER) from PAGE, ALTO or plain text; it does not score box geometry.
+- The ICDAR Robust Reading evaluation scripts score one submission file in one challenge's
+  format; turning each engine's output into that format is left to you.
 
 ## The common format
 
@@ -86,6 +124,8 @@ Word(text="Total", polygon=((x0, y0), (x1, y1), (x2, y2), (x3, y3)), confidence=
 | `doctr-poly` | relative 4-point polygons per word (`assume_straight_pages=False`) | as is |
 | `rapidocr` | pixel 4-point word boxes (`return_word_box=True`) | ÷ page size |
 | `tesseract` | pixel straight word boxes (TSV, level 5) | box → 4 corners, ÷ page size |
+| `easyocr` | pixel 4-point boxes per text region; `width_ths=0` so regions stay words (the default 0.5 merges words into lines) | ÷ page size |
+| `paddleocr` | pixel 4-point boxes per token (`return_word_box=True`); punctuation is split off words | tokens joined at whitespace (first token's left corners, last token's right corners), ÷ page size; unwarping and page-orientation correction off, because they return coordinates in a corrected image |
 
 ## Metrics
 
@@ -109,6 +149,14 @@ All counts are summed over pages first, then turned into scores (micro-average).
   grows to fit, nothing is cropped. A test checks that ink and polygons stay within 0.25 px.
 - A ratio with a zero denominator is reported as `n/a`, never as a perfect score.
 
+## Add your engine
+
+An adapter is one small file: a pure function from the engine's raw output to `list[Word]`, and
+a class with `info` and `recognize(image)`. Register it in `ENGINES`, add an optional extra, and
+test the conversion on a few lines of recorded output, so CI never needs the engine.
+[CONTRIBUTING.md](CONTRIBUTING.md#add-an-engine) has the checklist; the
+[EasyOCR adapter](src/quadscore/engines/easyocr_engine.py) is a 50-line example.
+
 ## Datasets
 
 | Name | Pages | Ground truth | Terms |
@@ -124,8 +172,13 @@ ruff check . && ruff format --check .
 mypy
 pytest -m "not engine"     # unit tests, no OCR engine needed (what CI runs)
 pytest -m engine           # each installed engine reads a synthetic page
-scripts/benchmark.sh       # the README results (4 engines x 50 FUNSD pages x 4 variants)
+scripts/benchmark.sh       # the README results (all engines x 50 FUNSD pages x 4 variants)
+scripts/benchmark.sh easyocr paddleocr   # or only some engines
+python scripts/make_chart.py   # the chart above, from docs/results/ (needs matplotlib)
 ```
+
+PaddleOCR pins its own numpy and OpenCV builds; `scripts/benchmark.sh` runs it from a separate
+`.venv-paddle` (`pip install -e '.[paddleocr]'` there).
 
 Every metric has hand-worked test cases with the arithmetic in comments
 (`tests/test_metrics.py`, `tests/test_geometry.py`, `tests/test_transforms.py`).
@@ -143,7 +196,7 @@ Every metric has hand-worked test cases with the arithmetic in comments
 
 ## Related work
 
-The author's upstream pull requests on the same topic: docTR
+Upstream pull requests by quadscore's author (not independent work) on the same topic: docTR
 [#2258](https://github.com/mindee/doctr/pull/2258) (export layout regions as straight boxes with
 `export_as_straight_boxes`) and RapidOCR [#792](https://github.com/RapidAI/RapidOCR/pull/792)
 (a benchmark command for OCR speed).
