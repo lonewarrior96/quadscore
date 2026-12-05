@@ -20,6 +20,8 @@ All notable changes to this project are listed here. The format follows
 - CONTRIBUTING.md, issue templates (bug, new engine), a pull request template, this changelog.
 
 ### Changed
+- Command line: starts in well under a second (engine imports are lazy), every option has help text, `compare` with no result files says what to run first, and synthetic runs print a note that strict-IoU F1 below 1 is box tightness.
+- README leads with the main finding and a quickstart from a fresh clone.
 - The sdist no longer includes `docs/` or `.github/`; the FUNSD-derived result files stay in the
   repository only.
 
