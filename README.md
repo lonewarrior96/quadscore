@@ -20,7 +20,7 @@ F1; the same engine returning 4-point polygons loses about 0.02 (docTR, 50 FUNSD
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/lonewarrior96/quadscore/main/docs/assets/robustness.png"
-       alt="Dot plot: word F1 at IoU 0.5 per OCR engine on original FUNSD pages and on the worst of rotate ±3° and shear 3°. Polygon output loses least." width="760">
+       alt="Dot plot: word F1 at IoU 0.5 per OCR engine on original FUNSD pages and on the worst of rotate ±3° and shear 3°. The docTR polygon mode loses least; PaddleOCR loses most." width="760">
 </p>
 
 ## Quickstart
@@ -69,6 +69,8 @@ FUNSD is non-commercial; see [Datasets](#datasets) for its terms.
 | rapidocr | 3.10.0 | funsd/test | 50 | 0.731 | 0.681 | 0.705 | 0.154 | 0.614 | 0.029 | 0.979 | 1.19 |
 | doctr | 1.2.0 | funsd/test | 50 | 0.851 | 0.819 | 0.835 | 0.368 | 0.702 | 0.044 | 0.996 | 3.28 |
 | doctr-poly | 1.2.0 | funsd/test | 50 | 0.886 | 0.852 | 0.868 | 0.462 | 0.713 | 0.055 | 0.996 | 12.17 |
+| easyocr | 1.7.2 | funsd/test | 50 | 0.859 | 0.615 | 0.717 | 0.293 | 0.298 | 0.214 | 0.968 | 2.18 |
+| paddleocr | 3.8.0 | funsd/test | 50 | 0.714 | 0.668 | 0.690 | 0.129 | 0.595 | 0.036 | 0.986 | 9.04 |
 
 Robustness (same pages rotated or sheared; ground truth moved by the same matrix):
 
@@ -78,9 +80,12 @@ Robustness (same pages rotated or sheared; ground truth moved by the same matrix
 | rapidocr | 0.705 | 0.634 | 0.650 | 0.699 | -0.071 |
 | doctr | 0.835 | 0.739 | 0.750 | 0.827 | -0.095 |
 | doctr-poly | 0.868 | 0.846 | 0.846 | 0.861 | -0.023 |
+| easyocr | 0.717 | 0.672 | 0.674 | 0.711 | -0.045 |
+| paddleocr | 0.690 | 0.255 | 0.241 | 0.685 | -0.450 |
 
 **Takeaway:** if your pages can arrive tilted, box shape matters as much as the model: the same
-docTR models lose a quarter as much F1 to a 3° tilt when they return polygons.
+docTR models lose a quarter as much F1 to a 3° tilt when they return polygons. Polygons alone
+are not enough, though: see PaddleOCR below.
 
 What the run shows, without reading more into it than 50 pages of one kind of document (noisy
 scanned forms) allow; treat it as a smoke test of the method, not a leaderboard:
@@ -88,6 +93,13 @@ scanned forms) allow; treat it as a smoke test of the method, not a leaderboard:
 - Straight boxes pay for rotation. Rotating the page by 3° costs docTR with straight boxes
   about 0.09 F1; the same docTR models with 4-point polygons (`doctr-poly`) lose about 0.02.
   Tesseract barely moves, but it starts from a much lower F1.
+- PaddleOCR is the exception to "polygons are safe": its F1 falls from 0.69 to about 0.25 on the
+  rotated pages, although the number of words it predicts barely changes (per-page counts are in
+  `docs/results/paddleocr-funsd.json`). So the words are found but their boxes stop overlapping the
+  ground truth. We have not established whether that comes from PaddleOCR's word boxes on tilted
+  lines or from our conversion of them, so treat this row as provisional.
+- EasyOCR has the highest precision here (0.86) but low recall (0.62) and the lowest word accuracy
+  (0.30), and loses little to tilt.
 - docTR's polygon mode also scores higher on the unrotated pages here, at about 4× the time per
   page.
 - F1 at IoU 0.75 is far below F1 at 0.5 for every engine. FUNSD's hand-drawn word boxes and

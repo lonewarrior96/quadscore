@@ -4,6 +4,8 @@
 | rapidocr | 3.10.0 | funsd/test | 50 | 0.731 | 0.681 | 0.705 | 0.154 | 0.614 | 0.029 | 0.979 | 1.19 |
 | doctr | 1.2.0 | funsd/test | 50 | 0.851 | 0.819 | 0.835 | 0.368 | 0.702 | 0.044 | 0.996 | 3.28 |
 | doctr-poly | 1.2.0 | funsd/test | 50 | 0.886 | 0.852 | 0.868 | 0.462 | 0.713 | 0.055 | 0.996 | 12.17 |
+| easyocr | 1.7.2 | funsd/test | 50 | 0.859 | 0.615 | 0.717 | 0.293 | 0.298 | 0.214 | 0.968 | 2.18 |
+| paddleocr | 3.8.0 | funsd/test | 50 | 0.714 | 0.668 | 0.690 | 0.129 | 0.595 | 0.036 | 0.986 | 9.04 |
 
 Robustness (same pages rotated or sheared; ground truth moved by the same matrix):
 
@@ -13,5 +15,7 @@ Robustness (same pages rotated or sheared; ground truth moved by the same matrix
 | rapidocr | 0.705 | 0.634 | 0.650 | 0.699 | -0.071 |
 | doctr | 0.835 | 0.739 | 0.750 | 0.827 | -0.095 |
 | doctr-poly | 0.868 | 0.846 | 0.846 | 0.861 | -0.023 |
+| easyocr | 0.717 | 0.672 | 0.674 | 0.711 | -0.045 |
+| paddleocr | 0.690 | 0.255 | 0.241 | 0.685 | -0.450 |
 
 - funsd: FUNSD forms, word boxes. FUNSD terms of use: non-commercial, research and educational purposes only (https://guillaumejaume.github.io/FUNSD/work/).

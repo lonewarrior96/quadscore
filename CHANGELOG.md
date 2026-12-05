@@ -13,7 +13,11 @@ All notable changes to this project are listed here. The format follows
   `return_word_box=True` and joins PaddleOCR's tokens back into whitespace-separated words
   (it splits punctuation off words). Document unwarping and page-orientation correction are off,
   because they return coordinates in a corrected image rather than the input image.
-- FUNSD results for both new engines in `docs/results/` and the README.
+- FUNSD results for both new engines in `docs/results/` and the README. PaddleOCR's F1 falls from
+  0.69 to about 0.25 on rotated pages while its predicted word count barely changes; the cause
+  (PaddleOCR's word boxes on tilted lines or our conversion of them) is not yet established, so
+  treat that row as provisional.
+- `docs/maintainer/release-v0.2.0.md`: the release steps.
 - `scripts/make_chart.py`: the README chart, drawn from `docs/results/`.
 - `scripts/benchmark.sh` takes a list of engines and runs PaddleOCR from its own virtualenv.
 - `py.typed` marker: the package ships its type hints.
