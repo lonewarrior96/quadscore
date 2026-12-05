@@ -41,7 +41,7 @@ easyocr = ["easyocr>=1.7"]
 # other engines (scripts/benchmark.sh uses .venv-paddle for it).
 paddleocr = ["paddleocr>=3.0", "paddlepaddle>=3.0"]
 # Tesseract needs the `tesseract` binary on PATH (e.g. `brew install tesseract`); no Python extra.
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "matplotlib>=3.8"]  # matplotlib: scripts/make_chart.py
 
 [project.scripts]
 quadscore = "quadscore.cli:main"
