@@ -20,15 +20,12 @@ from typing import Any
 
 from PIL import Image
 
+from quadscore.datasets import FUNSD_TERMS as TERMS
 from quadscore.geometry import box_to_quad, to_relative
 from quadscore.types import Page, Word
 
 URL = "https://guillaumejaume.github.io/FUNSD/dataset.zip"
 SHA256 = "c31735649e4f441bcbb4fd0f379574f7520b42286e80b01d80b445649d54761f"
-TERMS = (
-    "FUNSD terms of use: non-commercial, research and educational purposes only "
-    "(https://guillaumejaume.github.io/FUNSD/work/)."
-)
 SPLITS = {"train": "training_data", "test": "testing_data"}
 
 

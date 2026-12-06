@@ -35,6 +35,18 @@ def _tesseract() -> Engine:
     return TesseractEngine()
 
 
+def _easyocr() -> Engine:
+    from quadscore.engines.easyocr_engine import EasyOcrEngine
+
+    return EasyOcrEngine()
+
+
+def _paddleocr() -> Engine:
+    from quadscore.engines.paddleocr_engine import PaddleOcrEngine
+
+    return PaddleOcrEngine()
+
+
 def _module_hint(module: str, extra: str) -> Callable[[], str | None]:
     def check() -> str | None:
         if importlib.util.find_spec(module) is None:
@@ -71,6 +83,16 @@ ENGINES: dict[str, EngineSpec] = {
         _module_hint("rapidocr", "rapidocr"),
     ),
     "tesseract": EngineSpec(_tesseract, "Tesseract CLI, word boxes (straight)", _tesseract_hint),
+    "easyocr": EngineSpec(
+        _easyocr,
+        "EasyOCR (CRAFT + CRNN), word boxes (width_ths=0, no line merging)",
+        _module_hint("easyocr", "easyocr"),
+    ),
+    "paddleocr": EngineSpec(
+        _paddleocr,
+        "PaddleOCR 3.x pipeline, word boxes from return_word_box",
+        _module_hint("paddleocr", "paddleocr"),
+    ),
 }
 
 

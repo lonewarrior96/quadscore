@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "quadscore"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compare OCR and text-detection geometry across engines: one polygon format, honest metrics."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "quadscore contributors" }]
-keywords = ["ocr", "text-detection", "evaluation", "benchmark", "doctr", "rapidocr", "tesseract"]
+keywords = ["ocr", "text-detection", "evaluation", "benchmark", "doctr", "rapidocr", "tesseract", "easyocr", "paddleocr"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: Apache Software License",
@@ -36,14 +36,31 @@ Issues = "https://github.com/lonewarrior96/quadscore/issues"
 [project.optional-dependencies]
 doctr = ["python-doctr>=1.0"]
 rapidocr = ["rapidocr>=3.0", "onnxruntime>=1.17"]
+easyocr = ["easyocr>=1.7"]
+# PaddleOCR pins its own numpy and OpenCV builds; a separate virtualenv avoids clashes with the
+# other engines (scripts/benchmark.sh uses .venv-paddle for it).
+paddleocr = ["paddleocr>=3.0", "paddlepaddle>=3.0"]
 # Tesseract needs the `tesseract` binary on PATH (e.g. `brew install tesseract`); no Python extra.
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "matplotlib>=3.8"]  # matplotlib: scripts/make_chart.py
 
 [project.scripts]
 quadscore = "quadscore.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/quadscore"]
+
+[tool.hatch.build.targets.sdist]
+# docs/results/ is derived from FUNSD (non-commercial terms), so it stays out of the package.
+include = [
+  "src/quadscore",
+  "tests",
+  "scripts",
+  "README.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "LICENSE",
+  "pyproject.toml",
+]
 
 [tool.ruff]
 line-length = 100
@@ -64,5 +81,5 @@ strict = true
 files = ["src/quadscore", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["doctr.*", "rapidocr.*", "shapely.*"]
+module = ["doctr.*", "rapidocr.*", "shapely.*", "easyocr.*", "paddleocr.*"]
 ignore_missing_imports = true

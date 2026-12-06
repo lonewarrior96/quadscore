@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 from importlib import metadata
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
-from PIL import Image
+if TYPE_CHECKING:
+    from PIL import Image
 
-from quadscore.types import EngineInfo, Word
+    from quadscore.types import EngineInfo, Word
 
 
 class EngineUnavailable(RuntimeError):
